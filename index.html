@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>ProHost — Upload & Run</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Same as your original */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f4f7fc; color: #1a2639; line-height: 1.5; }
+        html { scroll-behavior: smooth; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+        .navbar { background: #ffffffdd; backdrop-filter: blur(12px); padding: 16px 0; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0,60,130,0.08); }
+        .nav-flex { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.9rem; font-weight: 700; background: linear-gradient(145deg, #0b2b4f, #1e4b6e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo i { background: none; -webkit-text-fill-color: #1e4b6e; margin-right: 6px; }
+        .nav-links { display: flex; gap: 32px; font-weight: 500; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: #1e3b5c; transition: 0.2s; font-size: 1.05rem; }
+        .btn { display: inline-block; padding: 10px 26px; border-radius: 50px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: #0a2647; color: white; border: none; }
+        .btn-outline { border: 1.5px solid #0a2647; color: #0a2647; background: transparent; }
+        .hero { padding: 70px 0 90px; background: linear-gradient(135deg, #eef5ff 0%, #ffffff 80%); }
+        .hero-grid { display: flex; align-items: center; gap: 50px; flex-wrap: wrap; }
+        .hero-content { flex: 1 1 400px; }
+        .hero-badge { background: #c4dcff60; color: #004080; padding: 6px 18px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; display: inline-block; margin-bottom: 20px; }
+        .hero-content h1 { font-size: 3.3rem; font-weight: 700; line-height: 1.2; color: #0b2b4a; }
+        .hero-content p { font-size: 1.2rem; margin: 24px 0 32px; max-width: 550px; }
+        .section-title { text-align: center; font-size: 2.7rem; font-weight: 700; color: #0f2c47; margin-bottom: 20px; }
+        .section-sub { text-align: center; color: #34658b; font-size: 1.25rem; margin-bottom: 55px; }
+        .upload-area { background: white; border-radius: 48px; padding: 60px 30px; margin: 50px 0 30px; border: 2px dashed #2f6ea2; text-align: center; }
+        .upload-area.dragover { background: #e3f0ff; border-color: #0a2647; }
+        .upload-icon { font-size: 5rem; color: #1f5f96; margin-bottom: 20px; }
+        .file-input-label { background: #0a2647; color: white; padding: 18px 45px; border-radius: 60px; font-weight: 700; cursor: pointer; display: inline-block; }
+        #fileInput { display: none; }
+        .file-list { margin-top: 25px; text-align: left; max-width: 600px; margin: 25px auto 0; }
+        .file-item { background: #eef5fc; border-radius: 50px; padding: 15px 22px; margin: 8px 0; display: flex; align-items: center; gap: 15px; border: 1px solid #bed3ed; }
+        .instant-link-area { background: #dff0e6; border-radius: 70px; padding: 28px 32px; margin: 30px auto; max-width: 900px; border: 2px solid #1e8a4a; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 25px; }
+        .instant-link-area.visible { display: flex; }
+        .link-info { display: flex; align-items: center; gap: 18px; }
+        .link-info i { font-size: 2.8rem; color: #1a7640; }
+        .link-text { font-size: 1.3rem; font-weight: 600; color: #074523; }
+        .run-btn { background: #0f582b; color: white; padding: 16px 38px; border-radius: 60px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 12px; }
+        .full-link-display { background: #ffffff; border-radius: 60px; padding: 16px 28px; margin: 15px auto 0; max-width: 800px; font-size: 1.2rem; word-break: break-all; border: 1px solid #97c9a8; display: none; align-items: center; gap: 15px; }
+        .full-link-display.visible { display: flex; }
+        .full-link-display a { color: #085c29; text-decoration: underline; font-weight: 500; }
+        .loader { display: none; border: 4px solid #f3f3f3; border-top: 4px solid #0a2647; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 15px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-flex">
+            <div class="logo"><i class="fas fa-globe"></i> Pro<span style="font-weight:300;">Host</span></div>
+            <div class="nav-links"><a href="#">Hosting</a><a href="#">Domains</a></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title" style="margin-top:50px;">🌐 Upload & get your domain link</h2>
+        <p class="section-sub">File upload karo aur real permanent link pao. Kahi bhi share karo, google pe kholo, sab chalega.</p>
+
+        <div class="upload-area" id="dropZone">
+            <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h3>Apni file chuno</h3>
+            <p>Koi bhi file ho — turant aapke domain ka link ban jayega.</p>
+            
+            <input type="file" id="fileInput">
+            <label for="fileInput" class="file-input-label"><i class="fas fa-folder-open"></i> Select File</label>
+
+            <div class="loader" id="loadingSpinner"></div>
+
+            <div class="file-list" id="fileListContainer"></div>
+        </div>
+
+        <div class="instant-link-area" id="instantLinkArea">
+            <div class="link-info">
+                <i class="fas fa-link"></i>
+                <div class="link-text">
+                    <span id="fileNameDisplay">file.xyz</span>
+                    <small>neeche diye link par click karo</small>
+                </div>
+            </div>
+            <a href="#" id="runLinkButton" class="run-btn" target="_blank"><i class="fas fa-play"></i> Open File</a>
+        </div>
+
+        <div class="full-link-display" id="fullLinkDisplay">
+            <i class="fas fa-globe"></i>
+            <span>Hosted link: <a href="#" id="hostedLink" target="_blank">your-domain.com/file</a></span>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileListContainer = document.getElementById('fileListContainer');
+        const instantLinkArea = document.getElementById('instantLinkArea');
+        const fullLinkDisplay = document.getElementById('fullLinkDisplay');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const runLinkButton = document.getElementById('runLinkButton');
+        const hostedLink = document.getElementById('hostedLink');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+
+        // Backend pe file bhejne ka main function
+        async function uploadFileToServer(file) {
+            // UI Update - Loading dikhao
+            loadingSpinner.style.display = 'block';
+            fileListContainer.innerHTML = `<div class="file-item"><i class="fas fa-spinner fa-spin"></i> <div class="file-info"><div class="file-name">Uploading ${file.name}...</div></div></div>`;
+            instantLinkArea.classList.remove('visible');
+            fullLinkDisplay.classList.remove('visible');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                // Ye request backend server ko jayegi
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadingSpinner.style.display = 'none';
+                    fileListContainer.innerHTML = `<div class="file-item"><i class="fas fa-check-circle" style="color:green;"></i> <div class="file-info"><div class="file-name">${file.name} Uploaded!</div></div></div>`;
+                    
+                    // Real link display karo
+                    const realUrl = data.link;
+                    fileNameDisplay.innerText = file.name + ' · Ready';
+                    runLinkButton.href = realUrl;
+                    hostedLink.href = realUrl;
+                    hostedLink.innerText = realUrl;
+                    
+                    instantLinkArea.classList.add('visible');
+                    fullLinkDisplay.classList.add('visible');
+                } else {
+                    alert("Upload fail ho gaya!");
+                    loadingSpinner.style.display = 'none';
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Server Error! Kya aapne server.js chalu kiya hai?");
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        // File select hone par chalne wala event
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                uploadFileToServer(e.target.files[0]);
+            }
+        });
+    </script>
+</body>
+</html>
